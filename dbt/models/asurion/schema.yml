@@ -1,0 +1,223 @@
+version: 2
+
+sources:
+  - name: raw_data_prod
+    database: phub  
+    schema: public
+    tables:
+      - name: audit
+        description: table that holds raw data in the format of jsonb
+        loaded_at_field: timestamp
+        freshness: 
+          warn_after:
+            count: 1
+            period: day
+          error_after:
+            count: 2
+            period: day
+        columns:
+          - name: payload
+            description: raw data
+            tests:
+              - not_null
+
+      - name: metric
+        description: table that holds system data
+        loaded_at_field: timestamp
+
+      - name: dti_a0
+        description: table that holds information about rooms features and their team allocation.
+
+      - name: dti_n0
+        description: table that holds daily information about Asurion teams and desk assignment at Asurion NGHB.
+        columns:
+          - name: EMPID
+            data_tests:
+              - unique
+
+      - name: dti_headcount
+        description: table that holds historical information about Asurion teams and desk assignment at Asurion NGHB. 
+        loaded_at_field: archdate
+
+      - name: insights_delivered
+        description: table that holds historical information about packages delivered to gulch hub. 
+        loaded_at_field: timestamp
+
+      - name: insights_pickedup
+        description: table that holds historical information about packages picked up in the gulch hub. 
+        loaded_at_field: timestamp
+
+      - name: dti_zl
+        description: lenel system devices 
+
+      - name: insights_entries
+        description: entries data into the gulch hub
+        loaded_at_field: "eventTime"
+        freshness: 
+          warn_after:
+            count: 1
+            period: day
+          error_after:
+            count: 2
+            period: day
+        columns:
+          - name: eventTime
+            quote: true
+      - name: insights_entries_agg
+        description: aggeregated entries data that removed duplicates in insights_entries
+        loaded_at_field: "eventTime"
+        freshness: 
+          warn_after:
+            count: 1
+            period: day
+          error_after:
+            count: 2
+            period: day
+
+  - name: raw_data_uat
+    database: phub
+    schema: public
+    tables:
+      - name: reservation_history
+        description: table for getting historical reservation data from msgraph system at NGHB
+        loaded_at_field: start_time
+        columns:
+          - name: id
+            tests:
+              - unique
+      - name: cluster_alert_history
+        description: table for getting all historical system alerts for Asurion NGHB
+
+      - name: metric
+        description: table for getting all historical occupancy data
+      
+      - name: alert_priority_message
+        description: tables that holds various priority messages for system alerts
+
+      - name: alert_category
+        description: table that holds categories of alerts
+
+      - name: enum_alert_priority
+        description: tables that holds mapping between alerts and priority ids
+
+  - name: sickkids_prod
+    database: phub
+    schema: public
+    tables:
+      - name: metric
+        loaded_at_field: timestamp
+        freshness: 
+          warn_after:
+            count: 1
+            period: day
+          error_after:
+            count: 2
+            period: day
+
+      - name: zone
+        description: Table that holds zone information.
+      - name: zone_property
+        description: Table that holds properties of building zones
+      - name: cluster 
+        description: Table that holds building cluster information 
+      - name: cluster_relationship
+        description: Table tha holds information about relationship between clusters
+      - name: insights_weather
+        description: Table that holds weather data
+      - name: insights_energy_rate
+        description: Table that holds energy rate for cost calculations
+
+      - name: dti_fdd_fault
+        description: Table that holds fault detection data
+
+      - name: work_order_ticket
+        description: Table that holds data for workorder tickets
+
+
+      - name: work_order_alert_relationship
+        description: Table that holds relationship between work orders and alerts  
+      - name: cluster_alert
+        description: Alert information
+      - name: enum_vendor
+        description: Vendor enumeration lookup table   
+      - name: insights_weather_forecast
+        description: Weather forecast data including temperature predictions   
+        
+      - name: reservation
+        description: Table that holds data for room reservations
+
+      - name: enum_zone_type
+        description: Table that holds data for zone type relationship 
+      - name: enum_booking_action
+        description: Table that holds room booking actions by users
+      - name: alert_category
+        description: Table that holds room booking actions by users
+      - name: enum_alert_priority
+        description: Table that holds room booking actions by users
+      - name: alert_priority_message
+        description: Table that holds room booking actions by users
+      - name: subsystem
+        description: Table that holds room booking actions by users
+      - name: cluster_alert_history
+        description: Table that holds room booking actions by users   
+
+      - name: subsystem_health
+        description: Table that holds room booking actions by users     
+      - name: zone_relationship
+        description: Table that holds room booking actions by users 
+      - name: phub_alert_link_v
+        description: Table that holds room booking actions by users 
+            
+models:
+  - name: insights_chargepoint
+    description: Table for chargepoint data
+    quote: true
+    config:
+      materialized: incremental
+      indexes:
+        - columns: ['"StartTimeCST"']
+          type: "btree"
+
+  - name: insights_chargepoint_status
+    description: Table for status of chargepoint ports
+    quote: true
+    config:
+      materialized: incremental
+      indexes:
+        - columns: ['"timestampCST"']
+          type: "btree"
+
+  - name: insights_indect
+    description: Table for indect data
+    quote: true
+    config:
+      materialized: incremental
+      indexes:
+        - columns: ["timestamp"]
+          type: "btree"
+
+  - name: insights_splan
+    description: Table for splan data
+    quote: true
+    config:
+      materialized: incremental
+      indexes:
+        - columns: ['"MeetingStartDateTimeCST"']
+          type: "btree"
+
+  - name: insights_lutron
+    description: table tha holds transformed data from lighting lutron system
+    config: 
+      materialized: incremental
+      indexes:
+        - columns: timestamp
+          type: 'btree'
+
+  - name: pb_zones
+    description: table that holds zone configuratoin for various subsystems 
+    columns:
+      - name: zone_id
+
+            
+
+

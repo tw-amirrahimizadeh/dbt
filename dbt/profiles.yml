@@ -1,0 +1,45 @@
+asurion_pipelines:
+  outputs:
+    prod:
+      dbname: phub
+      host: psql-uat.asurion.thoughtwire.io
+      pass: 'ZjLtqm22Sfxam%92'
+      port: 5432
+      schema: public
+      threads: 10
+      type: postgres
+      user: phub@vcasurionh4xkhl-uat2-psql
+
+
+    uat:
+      dbname: phub
+      host: 10.25.4.6
+      pass: '0lRk61%1c4Lb18*Y'
+      port: 5432
+      schema: public
+      threads: 10
+      type: postgres
+      user: phub@vcasurionsa5744-uat-3-psql
+
+
+    new_prod:
+      dbname: phub
+      host: 10.31.25.4
+      pass: 'g35kmcvDB9Et'
+      port: 5432
+      schema: public
+      threads: 10
+      type: postgres
+      user: phub
+
+    sk_prod:
+      dbname: phub
+      host: d2c67adb6cf7.psql-flex.postgres.database.azure.com
+      pass: 'uN&FQ1Jd&V1p4739'
+      port: 5432
+      schema: public
+      threads: 10
+      type: postgres
+      user: phub
+
+  target: prod
