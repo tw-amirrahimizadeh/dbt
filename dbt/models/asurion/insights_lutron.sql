@@ -118,7 +118,7 @@ final_result AS (
         ud.id,
         ud.aggregation_level,
         ud.avg_value as avg, -- Rename back to final desired names
-        ud.sum_value as sum,
+        ud.sum_value as sumS,
         ud.min_value as min,
         ud.max_value as max,
         ud.record_count,
@@ -130,7 +130,7 @@ final_result AS (
         date_part('year', ud.timestamp_bucket)::int as "timestampYear",
         trim(to_char(ud.timestamp_bucket, 'Month'))::text as "timestampMonthName",
         date_part('month', ud.timestamp_bucket)::int as "timestampMonth",
-        ud.timestamp_bucket::date as "MMYYDate", -- Lutron specific format
+        ud.timestamp_bucket::Date as "MMYYDate", 
 
         -- Granularity-Specific Attributes (NULL if not hourly)
         CASE WHEN ud.aggregation_level = 'hourly' THEN date_part('hour', ud.timestamp_bucket)::int ELSE NULL END as "timestampHour",

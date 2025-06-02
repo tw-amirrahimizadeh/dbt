@@ -1,7 +1,7 @@
 {{ config(
     materialized = 'materialized_view',
     indexes = [{'columns': ['timestamp'],
-    'type': 'btree' }], tags = ['eaton']
+    'type': 'btree' }], tags = ['eaton_prediction']
 ) }} 
 
 
