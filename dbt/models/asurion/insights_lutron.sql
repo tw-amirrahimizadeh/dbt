@@ -7,8 +7,9 @@
     
 ) }}
 
-
+{% if is_incremental()  %}
 {% set max_time_query = run_query("select timestamp - interval '2 days' from insights_lutron order by timestamp desc limit 1") %}
+{% endif %}
 {% if max_time_query %}
   {% set max_time = max_time_query.columns[0].values()[0] %}
 {% else %}
@@ -118,7 +119,7 @@ final_result AS (
         ud.id,
         ud.aggregation_level,
         ud.avg_value as avg, -- Rename back to final desired names
-        ud.sum_value as sumS,
+        ud.sum_value as sum,
         ud.min_value as min,
         ud.max_value as max,
         ud.record_count,
@@ -130,7 +131,7 @@ final_result AS (
         date_part('year', ud.timestamp_bucket)::int as "timestampYear",
         trim(to_char(ud.timestamp_bucket, 'Month'))::text as "timestampMonthName",
         date_part('month', ud.timestamp_bucket)::int as "timestampMonth",
-        ud.timestamp_bucket::Date as "MMYYDate", 
+        to_char(ud.timestamp_bucket::DATE, 'Mon YYYY') as "MMYYDate", 
 
         -- Granularity-Specific Attributes (NULL if not hourly)
         CASE WHEN ud.aggregation_level = 'hourly' THEN date_part('hour', ud.timestamp_bucket)::int ELSE NULL END as "timestampHour",
