@@ -31,7 +31,7 @@ grouped_data as (
 
 ),
 
-final_result as (   
+MF as (   
 
 select "REQNO", "ACTION", "PROBLEM", "ACTIVITY", "BLDGCODE", 
 		"CATEGORY", "PRIORITY", "REQFORID",                      
@@ -51,6 +51,67 @@ END AS "STATUS",
 
     from grouped_data
 
-    where row_num=1 and "ROOMFOR" like '%NGHB%')
+    where row_num=1 and "ROOMFOR" like '%NGHB%'),
 
-select * from final_result
+corrigo AS (
+  SELECT * FROM audit WHERE vendor = 'JLL-Corrigo'
+),
+clean_corrigo AS (
+  SELECT
+    a.*,
+    trim(a.payload->>'sla') AS raw_sla,
+    regexp_replace(lower(trim(a.payload->>'sla')),
+                   '\b([ap])\s*\.?\s*m\.?\b', '\1m', 'gi') AS sla_norm
+  FROM corrigo a
+),
+workorders AS (
+  SELECT
+    a.payload->>'id'                        AS "REQNO",
+    NULL                                    AS "ACTION",
+    a.payload->>'issueDescription'          AS "PROBLEM",
+    a.payload->>'subCategory'               AS "ACTIVITY",
+    a.payload->>'buildingCode'              AS "BLDGCODE",
+    a.payload->>'category'                  AS "CATEGORY",
+    a.payload->>'priority'                  AS "PRIORITY",
+    NULL                                    AS "REQFORID",
+    a.payload->>'status'                    AS "STATUS",
+
+    CASE
+      WHEN NULLIF(raw_sla,'') IS NULL THEN NULL
+      WHEN sla_norm ~ '(am|pm)\s*$' THEN
+        CASE WHEN split_part(sla_norm,'/',1)::int > 12
+             THEN to_timestamp(upper(sla_norm), 'DD/MM/YYYY FMHH12:MI AM')
+             ELSE to_timestamp(upper(sla_norm), 'MM/DD/YYYY FMHH12:MI AM')
+        END
+      ELSE
+        CASE WHEN split_part(sla_norm,'/',1)::int > 12
+             THEN to_timestamp(sla_norm, 'DD/MM/YYYY HH24:MI')
+             ELSE to_timestamp(sla_norm, 'MM/DD/YYYY HH24:MI')
+        END
+    END                                      AS "DUEDATE",
+
+    a.payload->>'zone'                       AS "ROOMFOR",
+    (a.payload->>'creationDate')::timestamp  AS "DATERCVD",
+    (a.payload->>'lastUpdated')::timestamp   AS "COMPLDATE",
+    a."timestamp"                            AS "INGESTED_AT",
+    'Corrigo'                                AS "VENDOR"
+  FROM clean_corrigo a
+),
+deduplicated_corrigo  AS (
+  SELECT
+    "REQNO","ACTION","PROBLEM","ACTIVITY","BLDGCODE","CATEGORY","PRIORITY",
+    "REQFORID","STATUS","DUEDATE","ROOMFOR","DATERCVD","COMPLDATE","INGESTED_AT","VENDOR",
+    row_number() over (partition by "REQNO","ROOMFOR" order by "INGESTED_AT" desc) AS rn
+  FROM workorders
+),
+
+-- === FINAL UNION: explicit column list, same order/types ===
+CR as (SELECT
+  "REQNO","ACTION","PROBLEM","ACTIVITY","BLDGCODE","CATEGORY","PRIORITY",
+  "REQFORID","STATUS","DUEDATE","ROOMFOR","DATERCVD","COMPLDATE","INGESTED_AT","VENDOR"
+FROM deduplicated_corrigo
+WHERE rn = 1)
+
+select * from MF 
+union all 
+select * from CR 
