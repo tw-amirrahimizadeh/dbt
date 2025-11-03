@@ -7,7 +7,7 @@
     sort = '"EventDateTimeEastern"') }}
 
 {% if is_incremental() %}
-{% set max_time = get_max_value('insights_lenel_gulch', '"EventDateTimeEastern"') %}
+{% set max_time = get_max_value('insights_lenel_global', '"EventDateTimeEastern"') %}
 {% endif %}
 
 

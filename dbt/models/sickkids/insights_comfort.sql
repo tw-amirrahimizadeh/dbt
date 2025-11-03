@@ -35,7 +35,8 @@ metrics_pivot AS (
             'id',
             metric_types,
             agg='avg',
-            then_value='value'
+            then_value='value',
+            else_value = 'null'
         ) }}
     FROM metric_filtered
     GROUP BY timestamp, cluster
@@ -94,7 +95,7 @@ FROM metrics_pivot m
 LEFT JOIN cluster c ON m.cluster = c.external_id
 LEFT JOIN cluster_relationship cr ON c.cluster_id = cr.cluster_id AND cr.cluster_relationship_type = 200
 LEFT JOIN cluster_relationship cr2 ON c.cluster_id = cr2.cluster_id AND cr2.cluster_relationship_type = 201
-JOIN zone z ON COALESCE(cr2.zone_id, cr.zone_id) = z.zone_id
-JOIN zone_property zp ON z.zone_id = zp.zone_id AND zp.zone_property_type = 27
-JOIN zone_property zp2 ON z.zone_id = zp2.zone_id AND zp2.zone_property_type = 21
+LEFT JOIN zone z ON COALESCE(cr2.zone_id, cr.zone_id) = z.zone_id
+LEFT JOIN zone_property zp ON z.zone_id = zp.zone_id AND zp.zone_property_type = 27
+LEFT JOIN zone_property zp2 ON z.zone_id = zp2.zone_id AND zp2.zone_property_type = 21
 LEFT JOIN peoplecount pc ON z.zone_name = pc.zone_name AND m.timestamp = pc.timestamp
