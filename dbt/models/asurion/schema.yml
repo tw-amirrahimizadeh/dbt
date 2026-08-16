@@ -205,6 +205,12 @@ models:
         - columns: ['"MeetingStartDateTimeCST"']
           type: "btree"
 
+  - name: insights_pickedup
+    description: Table for locker pickup history from raw_data_prod.insights_pickedup
+    quote: true
+    config:
+      materialized: materialized_view
+
   - name: insights_lutron
     description: table tha holds transformed data from lighting lutron system
     config: 

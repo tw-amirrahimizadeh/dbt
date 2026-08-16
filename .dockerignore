@@ -1,0 +1,9 @@
+logs/
+*.log
+.git
+.gitignore
+dbt/dbt_packages/
+dbt/dbt_packages/**/.git
+dbt/dbt_packages/**/.gitignore
+dbt/models/sickkids/
+dbt/models/sickkids/**

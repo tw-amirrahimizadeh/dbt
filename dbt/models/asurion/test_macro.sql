@@ -1,0 +1,1 @@
+select {{ target_name() }} from insights_entries

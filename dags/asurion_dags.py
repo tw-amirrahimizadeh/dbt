@@ -1,4 +1,3 @@
-from airflow.operators.empty import EmptyOperator
 from airflow.decorators import dag
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -67,8 +66,10 @@ asurion_msgraph = create_dag("asurion_msgraph", ['msgraph'], profile_config_new_
 asurion_vergesense = create_dag("asurion_vergesense", ['vergesense', 'zones'], profile_config_new_prod, "0 2 * * *")
 asurion_vergesense_uat = create_dag("asurion_vergesense_uat", ['vergesense_uat', 'zones'], profile_config_uat, "0 3 * * *")
 asurion_lockers = create_dag("asurion_lockers", ['deliveries', 'luxerone'], profile_config_new_prod, "0 0 * * *")
+asurion_pickedup = create_dag("asurion_pickedup", ['deliveries'], profile_config_new_prod, "0 0 * * *", dag_tags=['asurion', 'deliveries'])
 asurion_indect = create_dag("asurion_indect", ['indect'], profile_config_new_prod, "0 0 * * *")
-asurion_lenel = create_dag("asurion_lenel", ['lenel_global', 'lenel_gulch', 'desk_assignment'], profile_config_prod, "0 4 * * *")
+asurion_lenel = create_dag("asurion_lenel", ['lenel_global', 'lenel_gulch', 'desk_assignment'], profile_config_new_prod, "0 4 * * *")
+asurion_room_release = create_dag("asurion_room_release", ['room-release'], profile_config_new_prod, "0 0 * * *")
 
 # Define all SickKids DAGs with sickkids tag
 
@@ -78,7 +79,7 @@ sk_alerts = create_dag("sk_alerts", ['sk_alerts'], profile_config_sk_prod, "0 10
 sk_energy = create_dag("sk_energy", ['sk_energy'], profile_config_sk_prod, "0 8 * * *", dag_tags=['sickkids'])
 sk_faults = create_dag("sk_fault_detection", ['sk_faults'], profile_config_sk_prod, "0 10 * * *", dag_tags=['sickkids'])
 sk_reservations = create_dag("sk_reservation", ['sk_reservations'], profile_config_sk_prod, "0 10 * * *", dag_tags=['sickkids'])
-sk_comfort = create_dag("sk_space_opp", ['sk_opp_rooms'], profile_config_sk_prod, "0 10 * * *", dag_tags=['sickkids'])
+sk_space_opp = create_dag("sk_space_opp", ['sk_opp_rooms'], profile_config_sk_prod, "0 10 * * *", dag_tags=['sickkids'])
 sk_system_health = create_dag("sk_system_health", ['sk_system_health'], profile_config_sk_prod, "0 10 * * *", dag_tags=['sickkids'])
 sk_utilities = create_dag("sk_utilities", ['sk_utilities'], profile_config_sk_prod, "0 10 * * *", dag_tags=['sickkids'])
 sk_weather = create_dag("sk_weather_sk", ['sk_weather'], profile_config_sk_prod, "0 10 * * *", dag_tags=['sickkids'])

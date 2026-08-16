@@ -24,7 +24,7 @@ asurion_pipelines:
 
     new_prod:
       dbname: phub
-      host: 10.31.25.4
+      host: 10.31.25.5
       pass: 'g35kmcvDB9Et'
       port: 5432
       schema: public
